@@ -28,3 +28,12 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Weather is fetched in the browser from Open-Meteo through `src/lib/weather/cache.ts` (`loadWeather`), never directly from components: the localStorage cache, keyed by coordinates, must be checked before every request.
+- API values are stored and cached in °C and m/s; convert only at display time with `src/lib/weather/format.ts`, so switching units never refetches.
+- City times come from the API's `utc_offset_seconds` and its local ISO strings; do not build `Date` objects from them in the visitor's timezone.
+- Saved state (city, unit, favorites, recents) goes through `useStoredState`, which loads after hydration: reading localStorage during render causes hydration mismatches.
+- UI copy is Uzbek (Latin); weather-code labels live in `src/lib/weather/codes.ts`.
+- When the API fails, show the saved response labelled as saved, or the error screen; never placeholder weather values.
